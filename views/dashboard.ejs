@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SiteBuilder Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/js/plugins.js"></script>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-layer-group text-blue-600 text-2xl mr-2"></i>
+                    <h1 class="font-bold text-gray-800 text-xl">SiteBuilder Pro</h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="manageUsersBtn" onclick="window.location.href='/users'"
+                        class="hidden text-gray-600 hover:text-blue-600 transition flex items-center text-sm font-medium mr-2">
+                        <i class="fa-solid fa-users-gear mr-2"></i> Users
+                    </button>
+                    <button onclick="showPluginStore()"
+                        class="text-gray-600 hover:text-purple-600 transition flex items-center text-sm font-medium mr-4">
+                        <i class="fa-solid fa-plug mr-2"></i> Plugin Store
+                    </button>
+                    <span id="userEmail" class="text-sm text-gray-600 hidden md:inline"></span>
+                    <button onclick="logout()" class="text-gray-500 hover:text-red-600 transition">
+                        <i class="fa-solid fa-sign-out-alt text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-bold text-gray-800">My Pages</h2>
+            <button onclick="createPage()"
+                class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition flex items-center shadow-sm">
+                <i class="fa-solid fa-plus mr-2"></i> New Page
+            </button>
+        </div>
+
+        <!-- Sub-navigation for Dashboard/Media -->
+        <div class="flex gap-2 mb-8">
+            <a href="/dashboard"
+                class="flex items-center gap-3 px-4 py-2.5 bg-indigo-50 text-indigo-600 rounded-lg transition-all font-medium">
+                <!-- Active State -->
+                <i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span>
+            </a>
+            <a href="/media"
+                class="flex items-center gap-3 px-4 py-2.5 text-gray-600 hover:bg-gray-50 rounded-lg transition-all group">
+                <i class="fa-solid fa-images text-gray-400 group-hover:text-indigo-600 transition-colors"></i>
+                <span>Media</span>
+            </a>
+        </div>
+
+        <!-- Sites Grid -->
+        <div id="sitesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Loading State -->
+            <div class="col-span-full text-center py-12">
+                <i class="fa-solid fa-circle-notch fa-spin text-gray-400 text-3xl"></i>
+                <p class="mt-2 text-gray-500">Loading your pages...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Plugin Store Modal -->
+    <div id="plugin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl h-[80vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between p-4 border-b bg-gray-50">
+                <h3 class="font-bold text-gray-800 flex items-center gap-2"><i
+                        class="fa-solid fa-plug text-purple-600"></i> Plugin Store</h3>
+                <button onclick="document.getElementById('plugin-modal').classList.add('hidden')"
+                    class="text-gray-500 hover:text-gray-700"><i class="fa-solid fa-times text-xl"></i></button>
+            </div>
+
+            <div class="flex border-b border-gray-200">
+                <button onclick="switchPluginTab('store')" id="ptab-store"
+                    class="flex-1 px-4 py-3 text-sm font-medium border-b-2 border-purple-600 text-purple-700 bg-purple-50 focus:outline-none transition">Available
+                    Plugins</button>
+                <button onclick="switchPluginTab('custom')" id="ptab-custom"
+                    class="flex-1 px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 focus:outline-none transition">Custom
+                    Code</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto bg-gray-50 p-6" id="plugin-content-area">
+                <div id="view-store" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                <div id="view-custom" class="hidden h-full flex flex-col">
+                    <p class="text-sm text-gray-600 mb-2">Write custom JavaScript to extend the builder.</p>
+                    <div class="bg-gray-900 rounded p-4 flex-1 border border-gray-700 min-h-[300px]">
+                        <textarea id="plugin-code"
+                            class="w-full h-full bg-transparent text-green-400 font-mono text-xs outline-none resize-none"
+                            spellcheck="false" placeholder="// builderAPI.registerComponent(...)"></textarea>
+                    </div>
+                    <div class="mb-3 mt-3">
+                        <input type="text" id="custom-plugin-name"
+                            class="w-full border border-gray-300 rounded p-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            placeholder="Plugin Name (e.g. My Custom Button)">
+                    </div>
+                    <div class="flex justify-end gap-2 mt-4">
+                        <button onclick="saveCustomPlugin()"
+                            class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded text-sm font-medium transition shadow-sm">Save
+                            Plugin</button>
+                    </div>
+                    <div id="plugin-status" class="text-xs text-gray-500 mt-2 h-4"></div>
+
+                    <div class="mt-6">
+                        <h4 class="font-bold text-gray-800 text-sm mb-3">My Custom Plugins</h4>
+                        <div id="custom-plugins-list" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY_PLUGINS = 'sitebuilder_pro_installed_plugins';
+        let installedPluginIds = [];
+
+        function initPlugins() {
+            const p = localStorage.getItem(STORAGE_KEY_PLUGINS);
+            if (p) { try { installedPluginIds = JSON.parse(p); } catch (e) { } }
+        }
+
+        function showPluginStore() {
+            initPlugins();
+            document.getElementById('plugin-modal').classList.remove('hidden');
+            renderStore();
+        }
+
+        const STORAGE_KEY_CUSTOM = 'sitebuilder_pro_custom_plugins';
+
+        function renderStore() {
+            const c = document.getElementById('view-store');
+            c.innerHTML = '';
+            PRESET_PLUGINS.forEach(p => {
+                const inst = installedPluginIds.includes(p.id);
+                c.innerHTML += `
+                    <div class="bg-white border border-gray-200 rounded-lg p-4 flex flex-col gap-3 hover:shadow-md">
+                        <div class="flex justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center text-xl ${p.color}">
+                                    <i class="fa-solid ${p.icon}"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 text-sm">${p.name}</h4>
+                                    <p class="text-xs text-gray-500">Official Plugin</p>
+                                </div>
+                            </div>
+                            ${inst ? '<span class="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded">Installed</span>' : ''}
+                        </div>
+                        <p class="text-xs text-gray-600">${p.description}</p>
+                        <button onclick="${inst ? `uninstallPlugin('${p.id}')` : `installPlugin('${p.id}')`}" 
+                                class="w-full py-2 text-sm rounded font-medium transition ${inst ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-purple-600 text-white hover:bg-purple-700'}">
+                            ${inst ? 'Uninstall' : 'Install'}
+                        </button>
+                    </div>`;
+            });
+            renderCustomList();
+        }
+
+        function switchPluginTab(t) {
+            document.getElementById('view-store').classList.toggle('hidden', t !== 'store');
+            document.getElementById('view-custom').classList.toggle('hidden', t === 'store');
+
+            document.getElementById('ptab-store').className = `flex-1 px-4 py-3 text-sm font-medium border-b-2 transition ${t === 'store' ? 'border-purple-600 text-purple-700 bg-purple-50' : 'text-gray-600 hover:bg-gray-50'}`;
+            document.getElementById('ptab-custom').className = `flex-1 px-4 py-3 text-sm font-medium border-b-2 transition ${t !== 'store' ? 'border-purple-600 text-purple-700 bg-purple-50' : 'text-gray-600 hover:bg-gray-50'}`;
+        }
+
+        function getCustomPlugins() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM) || '[]'); } catch (e) { return []; }
+        }
+
+        function saveCustomPlugin() {
+            const name = document.getElementById('custom-plugin-name').value.trim() || 'Untitled Plugin';
+            const code = document.getElementById('plugin-code').value;
+            if (!code) return alert("No code to save.");
+
+            const customPlugins = getCustomPlugins();
+            const id = 'cp_' + Math.random().toString(36).substr(2, 9);
+            customPlugins.push({ id, name, code });
+
+            localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(customPlugins));
+            renderCustomList();
+
+            document.getElementById('plugin-status').innerText = 'Plugin saved! Open Builder to test.';
+            document.getElementById('plugin-status').className = 'text-xs text-green-500 mt-2 h-4';
+
+            // Clear inputs
+            document.getElementById('custom-plugin-name').value = '';
+            document.getElementById('plugin-code').value = '';
+        }
+
+        function deleteCustomPlugin(id) {
+            if (!confirm("Delete this custom plugin?")) return;
+            let customPlugins = getCustomPlugins();
+            customPlugins = customPlugins.filter(p => p.id !== id);
+            localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(customPlugins));
+            renderCustomList();
+        }
+
+        function renderCustomList() {
+            const list = document.getElementById('custom-plugins-list');
+            if (!list) return;
+            list.innerHTML = '';
+            const plugins = getCustomPlugins();
+
+            if (plugins.length === 0) {
+                list.innerHTML = '<p class="text-xs text-gray-400 italic">No custom plugins yet.</p>';
+                return;
+            }
+
+            plugins.forEach(p => {
+                list.innerHTML += `
+                    <div class="bg-white border border-gray-200 rounded p-3 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                             <div class="w-8 h-8 rounded bg-purple-50 flex items-center justify-center text-purple-600"><i class="fa-solid fa-code text-xs"></i></div>
+                             <div>
+                                <h5 class="font-bold text-gray-800 text-sm">${p.name}</h5>
+                                <p class="text-[10px] text-gray-500">Custom Script</p>
+                             </div>
+                        </div>
+                        <button onclick="deleteCustomPlugin('${p.id}')" class="text-gray-400 hover:text-red-500 transition"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+            });
+        }
+
+        function installPlugin(id) {
+            if (!installedPluginIds.includes(id)) {
+                installedPluginIds.push(id);
+                localStorage.setItem(STORAGE_KEY_PLUGINS, JSON.stringify(installedPluginIds));
+                renderStore();
+            }
+        }
+
+        function uninstallPlugin(id) {
+            if (confirm("Uninstall this plugin?")) {
+                installedPluginIds = installedPluginIds.filter(pid => pid !== id);
+                localStorage.setItem(STORAGE_KEY_PLUGINS, JSON.stringify(installedPluginIds));
+                renderStore();
+            }
+        }
+
+        // Check Auth
+        async function init() {
+            try {
+                const res = await fetch('/api/auth/me');
+                if (!res.ok) window.location.href = '/login';
+                const user = await res.json();
+                document.getElementById('userEmail').innerText = user.email;
+                if (user.role === 'admin') {
+                    document.getElementById('manageUsersBtn').classList.remove('hidden');
+                }
+                loadSites();
+            } catch (e) {
+                window.location.href = '/login';
+            }
+        }
+
+        async function loadSites() {
+            try {
+                const res = await fetch('/api/sites');
+                const sites = await res.json();
+                const grid = document.getElementById('sitesGrid');
+
+                if (!sites || sites.length === 0) {
+                    showSetupWizard(grid);
+                    return;
+                }
+
+                grid.innerHTML = sites.map(site => `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition group">
+                        <div class="h-40 bg-gray-100 flex items-center justify-center border-b border-gray-100 relative">
+                            <i class="fa-solid fa-image text-4xl text-gray-300"></i>
+                             <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-200">
+                                <a href="/builder/${site._id}" class="bg-white text-gray-800 px-4 py-2 rounded-full font-medium hover:bg-blue-50 transition">
+                                    <i class="fa-solid fa-pen-to-square mr-2"></i>Edit
+                                </a>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="font-bold text-gray-800 text-lg truncate">${site.name}</h3>
+                            <p class="text-xs text-gray-500 mt-1">Last updated: ${new Date(site.updatedAt).toLocaleDateString()}</p>
+                            
+                            <div class="mt-4 flex gap-2 border-t pt-4 border-gray-50">
+                                <a href="/p/${site.slug || site._id}" target="_blank" class="flex-1 text-center py-1.5 text-sm text-gray-600 hover:bg-gray-50 rounded transition border border-transparent hover:border-gray-200">
+                                    <i class="fa-solid fa-eye mr-1"></i> View
+                                </a>
+                                <button onclick="deleteSite('${site._id}')" class="flex-1 text-center py-1.5 text-sm text-red-600 hover:bg-red-50 rounded transition border border-transparent hover:border-red-100">
+                                    <i class="fa-solid fa-trash mr-1"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function showSetupWizard(container) {
+            container.innerHTML = `
+                <div class="col-span-full flex flex-col items-center justify-center py-12">
+                    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 w-full max-w-lg text-center">
+                        <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-6">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Welcome to SiteBuilder Pro!</h2>
+                        <p class="text-gray-500 mb-8">Let's get your website set up in seconds.</p>
+                        
+                        <div class="space-y-4 text-left">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Website Name</label>
+                                <input type="text" id="setup-site-name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" placeholder="e.g. My Awesome Portfolio">
+                            </div>
+                            <button onclick="runSetup()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5">
+                                Create My Website
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-6">This will create a default Home page for you.</p>
+                    </div>
+                </div>`;
+        }
+
+        async function runSetup() {
+            const name = document.getElementById('setup-site-name').value;
+            if (!name) return alert("Please enter a website name");
+
+            const btn = document.querySelector('button[onclick="runSetup()"]');
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Setting up...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/sites/setup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ siteName: name })
+                });
+
+                if (res.ok) {
+                    const site = await res.json();
+                    window.location.href = `/builder/${site._id}`;
+                } else {
+                    alert('Setup failed. Please try again.');
+                    btn.innerHTML = 'Create My Website';
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Error during setup");
+                btn.innerHTML = 'Create My Website';
+                btn.disabled = false;
+            }
+        }
+
+        async function createPage() {
+            const name = prompt("Enter page name:");
+            if (!name) return;
+
+            try {
+                const res = await fetch('/api/sites', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name,
+                        content: '[]', // Start empty
+                        themes: '{}',
+                    })
+                });
+                if (res.ok) {
+                    const newSite = await res.json();
+                    window.location.href = `/builder/${newSite._id}`;
+                } else {
+                    alert('Failed to create page');
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Error creating page');
+            }
+        }
+
+        async function deleteSite(id) {
+            if (!confirm("Are you sure you want to delete this page?")) return;
+
+            try {
+                const res = await fetch(`/api/sites/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (res.ok) {
+                    // Remove from UI immediately or reload
+                    loadSites();
+                } else {
+                    const data = await res.json();
+                    alert(data.msg || "Failed to delete page");
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Error deleting page");
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
